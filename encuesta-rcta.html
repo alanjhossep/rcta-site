@@ -1,0 +1,392 @@
+---
+layout: default
+title: Encuesta RCTA
+# Personaliza estos valores desde Front Matter o _config.yml
+brand_name: "RCTA Salud"
+primary_color: "#0f766e"   # teal-700
+accent_color: "#14b8a6"    # teal-400
+logo_url: 
+# Si quieres mostrar la sección sexual masculina por defecto en la página para test, pon true.
+show_male_section: false
+---
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ page.title }} · {{ page.brand_name }}</title>
+  <style>
+    :root{
+      --primary: {{ page.primary_color | default: '#0f766e' }};
+      --accent:  {{ page.accent_color  | default: '#14b8a6' }};
+      --bg: #0b1220; /* fondo sutil oscuro azulado */
+      --card: #0f172a; /* slate-900 */
+      --muted: #94a3b8; /* slate-400 */
+      --text: #e2e8f0; /* slate-200 */
+      --border: #1f2937; /* gray-800 */
+    }
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Helvetica,Arial,sans-serif;background:linear-gradient(180deg,#0b1220, #0a0f1a);color:var(--text);}    
+    .wrap{max-width:820px;margin:48px auto;padding:0 20px;}
+    .card{background:linear-gradient(180deg,rgba(20,184,166,0.08),rgba(20,184,166,0.02));border:1px solid var(--border);box-shadow:0 10px 40px rgba(0,0,0,.35);border-radius:18px;overflow:hidden}
+    .header{display:flex;align-items:center;gap:16px;padding:20px 22px;border-bottom:1px solid var(--border);backdrop-filter: blur(6px);}
+    .logo{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--primary));display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+    .brand h1{margin:0;font-size:18px;}
+    .brand p{margin:2px 0 0 0;font-size:13px;color:var(--muted)}
+
+    .progress{height:6px;background:#0b1220; border-top:1px solid var(--border)}
+    .bar{height:6px;background:linear-gradient(90deg,var(--accent),var(--primary));width:0%;transition:width .35s ease}
+
+    form{padding:22px}
+    .step{display:none;animation:fade .25s ease}
+    .step.active{display:block}
+    @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .grid-1{grid-template-columns:1fr}
+
+    label{font-size:14px;color:var(--muted);display:block;margin:8px 0 6px}
+    input,select,textarea{width:100%;padding:12px 12px;border:1px solid var(--border);background:#0b1220;color:var(--text);border-radius:12px;outline:none}
+    textarea{min-height:110px}
+
+    .row{margin:10px 0 16px}
+    .hint{font-size:12px;color:var(--muted)}
+
+    .controls{display:flex;justify-content:space-between;gap:10px;margin-top:8px}
+    .btn{appearance:none;border:0;border-radius:12px;padding:12px 16px;background:var(--primary);color:white;cursor:pointer;font-weight:600;transition:transform .15s ease,opacity .25s ease,background .2s ease}
+    .btn.secondary{background:#0b1220;border:1px solid var(--border);color:var(--text)}
+    .btn:active{transform:scale(.98)}
+
+    .pillset{display:flex;flex-wrap:wrap;gap:8px}
+    .pill{border:1px solid var(--border);background:#0b1220;border-radius:999px;padding:8px 12px;cursor:pointer;user-select:none}
+    .pill input{display:none}
+    .pill.active{outline:1px solid var(--accent);background:rgba(20,184,166,.08)}
+
+    .success{display:none;padding:26px;text-align:center}
+    .success.show{display:block}
+    .small{font-size:12px;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="header">
+        <div class="logo">{{ page.brand_name | slice: 0,1 | upcase }}</div>
+        <div class="brand">
+          <h1>{{ page.brand_name }}</h1>
+          <p>Encuesta de salud y bienestar · 5–7 minutos</p>
+        </div>
+      </div>
+      <div class="progress"><div class="bar" id="bar"></div></div>
+
+      <!-- Netlify Forms: guarda en servidor y permite notificaciones por email -->
+      <form name="encuesta-rcta" id="encuesta" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+        <input type="hidden" name="form-name" value="encuesta-rcta" />
+        <p style="display:none"><label>No rellenar: <input name="bot-field"></label></p>
+
+        <!-- Paso 1: Bienvenida -->
+        <section class="step active" data-step="1">
+          <h2 style="margin-top:0">Queremos conocerte</h2>
+          <p class="hint">Con esta información podremos darte recomendaciones más precisas.</p>
+          <div class="controls">
+            <span></span>
+            <button type="button" class="btn" data-next>Siguiente</button>
+          </div>
+        </section>
+
+        <!-- Paso 2: Datos personales básicos -->
+        <section class="step" data-step="2">
+          <div class="grid">
+            <div class="row"><label>Ciudad</label><input name="ciudad" required></div>
+            <div class="row"><label>Peso (kg)</label><input name="peso" type="number" min="0" step="0.1" required></div>
+            <div class="row"><label>Altura (cm)</label><input name="altura" type="number" min="0" step="1" required></div>
+            <div class="row"><label>N° de hijos</label><input name="hijos" type="number" min="0"></div>
+            <div class="row"><label>N° de perros</label><input name="perros" type="number" min="0"></div>
+            <div class="row"><label>N° de gatos</label><input name="gatos" type="number" min="0"></div>
+          </div>
+          <div class="controls"><button type="button" class="btn secondary" data-prev>Anterior</button><button type="button" class="btn" data-next>Siguiente</button></div>
+        </section>
+
+        <!-- Paso 3: Salud y prevención -->
+        <section class="step" data-step="3">
+          <div class="grid">
+            <div class="row grid-1">
+              <label>¿Tienes alguna enfermedad o patología?</label>
+              <div class="pillset" data-toggle="enfermedad">
+                <label class="pill"><input type="radio" name="enfermedad" value="Si">Sí</label>
+                <label class="pill"><input type="radio" name="enfermedad" value="No">No</label>
+              </div>
+              <div class="row" data-if="enfermedad:Si"><label>¿Cuáles?</label><input name="enfermedad_cuales"></div>
+            </div>
+
+            <div class="row grid-1">
+              <label>¿Alergia a medicamentos o alimentos?</label>
+              <div class="pillset" data-toggle="alergia">
+                <label class="pill"><input type="radio" name="alergia" value="Si">Sí</label>
+                <label class="pill"><input type="radio" name="alergia" value="No">No</label>
+              </div>
+              <div class="row" data-if="alergia:Si"><label>¿Cuáles?</label><input name="alergia_cuales"></div>
+            </div>
+
+            <div class="row grid-1">
+              <label>¿Tomas algún medicamento o suplemento?</label>
+              <div class="pillset" data-toggle="medicamento">
+                <label class="pill"><input type="radio" name="medicamento" value="Si">Sí</label>
+                <label class="pill"><input type="radio" name="medicamento" value="No">No</label>
+              </div>
+              <div class="row" data-if="medicamento:Si"><label>¿Cuál?</label><input name="medicamento_cual"></div>
+            </div>
+
+            <div class="row grid-1">
+              <label>¿Estás en algún tratamiento?</label>
+              <div class="pillset" data-toggle="tratamiento">
+                <label class="pill"><input type="radio" name="tratamiento" value="Si">Sí</label>
+                <label class="pill"><input type="radio" name="tratamiento" value="No">No</label>
+              </div>
+              <div class="row" data-if="tratamiento:Si"><label>¿Desde cuándo?</label><input name="tratamiento_desde"></div>
+            </div>
+
+            <div class="row"><label>¿Tuviste COVID?</label>
+              <div class="pillset" data-toggle="covid">
+                <label class="pill"><input type="radio" name="covid" value="Si">Sí</label>
+                <label class="pill"><input type="radio" name="covid" value="No">No</label>
+              </div>
+            </div>
+
+            <div class="row grid-1">
+              <label>¿Haces ejercicio?</label>
+              <div class="pillset" data-toggle="ejercicio">
+                <label class="pill"><input type="radio" name="ejercicio" value="Si">Sí</label>
+                <label class="pill"><input type="radio" name="ejercicio" value="No">No</label>
+              </div>
+              <div class="row" data-if="ejercicio:Si"><label>¿Con qué frecuencia?</label><input name="ejercicio_frecuencia"></div>
+              <div class="row" data-if="ejercicio:Si"><label>¿Cuáles?</label><input name="ejercicio_cuales"></div>
+            </div>
+
+            <div class="row grid-1">
+              <label>¿Tomas medicamentos para dormir?</label>
+              <div class="pillset" data-toggle="dormir">
+                <label class="pill"><input type="radio" name="dormir" value="Si">Sí</label>
+                <label class="pill"><input type="radio" name="dormir" value="No">No</label>
+              </div>
+              <div class="row" data-if="dormir:Si"><label>¿Cuál?</label><input name="dormir_cual"></div>
+            </div>
+
+            <div class="row grid-1">
+              <label>¿Te han practicado alguna cirugía?</label>
+              <div class="pillset" data-toggle="cirugia">
+                <label class="pill"><input type="radio" name="cirugia" value="Si">Sí</label>
+                <label class="pill"><input type="radio" name="cirugia" value="No">No</label>
+              </div>
+              <div class="row" data-if="cirugia:Si"><label>¿Cuál?</label><input name="cirugia_cual"></div>
+              <div class="row" data-if="cirugia:Si"><label>¿Cada cuánto?</label><input name="cirugia_cuanto"></div>
+            </div>
+
+            <div class="row"><label>¿Consumes drogas psicoactivas?</label>
+              <div class="pillset" data-toggle="drogas">
+                <label class="pill"><input type="radio" name="drogas" value="Si">Sí</label>
+                <label class="pill"><input type="radio" name="drogas" value="No">No</label>
+              </div>
+            </div>
+          </div>
+          <div class="controls"><button type="button" class="btn secondary" data-prev>Anterior</button><button type="button" class="btn" data-next>Siguiente</button></div>
+        </section>
+
+        <!-- Paso 4: Salud sexual masculina (visible por lógica o banderín de prueba) -->
+        <section class="step" data-step="4" id="male-section" {% if page.show_male_section %}style="display:block"{% endif %}>
+          <h3>Salud sexual</h3>
+          <div class="grid">
+            <div class="row"><label>¿Te gustaría mejorar tu libido sexual?</label><div class="pillset" data-toggle="libido"><label class="pill"><input type="radio" name="libido" value="Si">Sí</label><label class="pill"><input type="radio" name="libido" value="No">No</label></div></div>
+            <div class="row"><label>¿Tienes una vida sexual activa?</label><div class="pillset" data-toggle="activa"><label class="pill"><input type="radio" name="activa" value="Si">Sí</label><label class="pill"><input type="radio" name="activa" value="No">No</label></div></div>
+            <div class="row"><label>¿Disfunción eréctil?</label><div class="pillset" data-toggle="de"><label class="pill"><input type="radio" name="de" value="Si">Sí</label><label class="pill"><input type="radio" name="de" value="No">No</label></div></div>
+            <div class="row"><label>¿Eyaculación precoz?</label><div class="pillset" data-toggle="ep"><label class="pill"><input type="radio" name="ep" value="Si">Sí</label><label class="pill"><input type="radio" name="ep" value="No">No</label></div></div>
+            <div class="row grid-1"><label>¿Usas algún medicamento para el desempeño sexual?</label><div class="pillset" data-toggle="medsex"><label class="pill"><input type="radio" name="medsex" value="Si">Sí</label><label class="pill"><input type="radio" name="medsex" value="No">No</label></div><div class="row" data-if="medsex:Si"><label>¿Cuál?</label><input name="medsex_cual"></div></div>
+            <div class="row grid-1"><label>¿Cuándo fue el último examen de revisión de próstata?</label><input name="prostata"></div>
+          </div>
+          <div class="controls"><button type="button" class="btn secondary" data-prev>Anterior</button><button type="button" class="btn" data-next>Siguiente</button></div>
+        </section>
+
+        <!-- Paso 5: Hábitos y estilo de vida -->
+        <section class="step" data-step="5">
+          <div class="grid">
+            <div class="row"><label>¿Cuántas horas al día pasas frente a pantallas?</label><input name="pantalla_horas" type="number" min="0" step="0.5"></div>
+            <div class="row"><label>¿Qué desayunas?</label><input name="desayuno"></div>
+            <div class="row"><label>¿Qué almuerzas?</label><input name="almuerzo"></div>
+            <div class="row"><label>¿Qué cenas?</label><input name="cena"></div>
+            <div class="row"><label>¿A qué hora cenas?</label><input name="cena_hora" type="time"></div>
+          </div>
+          <div class="row">
+            <label>Frecuencia semanal (0–7) de consumo</label>
+            <div class="grid">
+              <input name="f_vegetales" placeholder="Vegetales (0-7)" type="number" min="0" max="7">
+              <input name="f_frutas" placeholder="Frutas (0-7)" type="number" min="0" max="7">
+              <input name="f_agua" placeholder="Agua (0-7)" type="number" min="0" max="7">
+              <input name="f_dulces" placeholder="Dulces y postres (0-7)" type="number" min="0" max="7">
+              <input name="f_frutos" placeholder="Frutos secos (0-7)" type="number" min="0" max="7">
+              <input name="f_cafe" placeholder="Café (0-7)" type="number" min="0" max="7">
+              <input name="f_te" placeholder="Té (0-7)" type="number" min="0" max="7">
+              <input name="f_gaseosa" placeholder="Gaseosas/Bebidas azucaradas (0-7)" type="number" min="0" max="7">
+              <input name="f_alcohol" placeholder="Alcohol (0-7)" type="number" min="0" max="7">
+              <input name="f_cigarrillo" placeholder="Cigarrillo (0-7)" type="number" min="0" max="7">
+              <input name="f_pan" placeholder="Pan (0-7)" type="number" min="0" max="7">
+            </div>
+          </div>
+          <div class="controls"><button type="button" class="btn secondary" data-prev>Anterior</button><button type="button" class="btn" data-next>Siguiente</button></div>
+        </section>
+
+        <!-- Paso 6: Condiciones de salud (selección múltiple) -->
+        <section class="step" data-step="6">
+          <label>Selecciona condiciones de salud (puedes elegir varias)</label>
+          <div class="pillset" data-multi>
+            {% assign condiciones = "Colesterol,Diabetes,Cardiovascular,Hipertensión,Colon irritable,Triglicéridos,Anticoagulación,Tiroides,Hígado graso,Sobrepeso,Anorexia,Enfermedades respiratorias,Infarto o pre,Venas varices,Bajo peso,Estrés,Ansiedad,Depresión,Ira,Déficit de atención,Pánico,Fobia,Altibajos de ánimo,Trastornos obsesivos,Compulsivo,Esquizofrenia" | split: "," %}
+            {% for c in condiciones %}
+              <label class="pill"><input type="checkbox" name="condiciones[]" value="{{ c }}">{{ c }}</label>
+            {% endfor %}
+          </div>
+          <div class="controls"><button type="button" class="btn secondary" data-prev>Anterior</button><button type="button" class="btn" data-next>Siguiente</button></div>
+        </section>
+
+        <!-- Paso 7: Antecedentes familiares y preocupaciones -->
+        <section class="step" data-step="7">
+          <div class="row grid-1">
+            <label>¿La familia presenta alguna enfermedad hereditaria?</label>
+            <div class="pillset" data-toggle="hereditaria">
+              <label class="pill"><input type="radio" name="hereditaria" value="Si">Sí</label>
+              <label class="pill"><input type="radio" name="hereditaria" value="No">No</label>
+            </div>
+            <div class="row" data-if="hereditaria:Si"><label>¿Cuál?</label><input name="hereditaria_cual"></div>
+          </div>
+          <div class="row grid-1">
+            <label>¿Cuál es la condición de salud que más te preocupa?</label>
+            <textarea name="preocupacion" placeholder="Cuéntanos brevemente"></textarea>
+          </div>
+          <div class="controls"><button type="button" class="btn secondary" data-prev>Anterior</button><button type="button" class="btn" data-next>Siguiente</button></div>
+        </section>
+
+        <!-- Paso 8: Síntomas actuales -->
+        <section class="step" data-step="8">
+          <label>Marca los síntomas que presentas actualmente</label>
+          <div class="pillset" data-multi>
+            {% assign sintomas = "Calambres,Adormecimiento muscular,Dolor de cabeza,Migraña,Cáncer de:,Mareos,Vómito,Diarrea,Inflamación o gases estomacales,Pérdida de cabello,Dolor articular,Dolor muscular,Dermatitis,Agotamiento o pérdida visual,Autoagresión,Pensamiento suicida,Pérdida de memoria,Asma" | split: "," %}
+            {% for s in sintomas %}
+              {% if s == 'Cáncer de:' %}
+              <label class="pill"><input type="checkbox" name="sintomas[]" value="Cancer"><span>Cáncer</span></label>
+              <div class="row"><input name="cancer_zona" placeholder="¿De qué tipo?"></div>
+              {% else %}
+              <label class="pill"><input type="checkbox" name="sintomas[]" value="{{ s }}">{{ s }}</label>
+              {% endif %}
+            {% endfor %}
+          </div>
+          <div class="controls"><button type="button" class="btn secondary" data-prev>Anterior</button><button type="button" class="btn" data-next>Siguiente</button></div>
+        </section>
+
+        <!-- Paso 9: Información final -->
+        <section class="step" data-step="9">
+          <div class="row grid-1">
+            <label>¿Tienes conocimiento del programa RCTA mente y cuerpo?</label>
+            <div class="pillset" data-toggle="conoce_rcta">
+              <label class="pill"><input type="radio" name="conoce_rcta" value="Si">Sí</label>
+              <label class="pill"><input type="radio" name="conoce_rcta" value="No">No</label>
+            </div>
+          </div>
+          <div class="row"><label>Observaciones adicionales</label><textarea name="observaciones"></textarea></div>
+          <p class="small">Al enviar aceptas ser contactad@ con recomendaciones personalizadas.</p>
+          <div class="controls"><button type="button" class="btn secondary" data-prev>Anterior</button><button class="btn" type="submit">Enviar</button></div>
+        </section>
+
+        <div id="ok" class="success">
+          <h3>¡Gracias! ✅</h3>
+          <p>Recibimos tus respuestas. Te contactaremos con recomendaciones personalizadas.</p>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+  (function(){
+    const steps = Array.from(document.querySelectorAll('.step'));
+    const bar = document.getElementById('bar');
+    const maleSection = document.getElementById('male-section');
+
+    let i = 0; // índice del paso actual
+    const total = steps.length;
+
+    function update(){
+      steps.forEach((s,idx)=> s.classList.toggle('active', idx===i));
+      const pct = Math.round(((i+1)/total)*100);
+      bar.style.width = pct + '%';
+    }
+
+    document.addEventListener('click', (e)=>{
+      if (e.target.matches('[data-next]')){ i = Math.min(i+1, total-1); update(); }
+      if (e.target.matches('[data-prev]')){ i = Math.max(i-1, 0); update(); }
+      if (e.target.closest('.pill')){
+        const pill = e.target.closest('.pill');
+        const group = pill.parentElement;
+        if (group.hasAttribute('data-multi')){
+          pill.classList.toggle('active');
+          return; // checkboxes no desactivan hermanos
+        }
+        // radio: activar solo la seleccionada
+        [...group.children].forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        const input = pill.querySelector('input');
+        if (input && input.type === 'radio') input.checked = true;
+        if (input && input.type === 'checkbox') input.checked = !input.checked;
+        // mostrar condicionales
+        applyConditionals();
+      }
+    });
+
+    function applyConditionals(){
+      document.querySelectorAll('[data-if]').forEach(el=>{
+        const [key,val] = el.getAttribute('data-if').split(':');
+        const selected = document.querySelector(`[data-toggle="${key}"] input[type=radio][value="${val}"]`);
+        const show = selected && selected.checked;
+        el.style.display = show ? '' : 'none';
+      });
+    }
+
+    // Mostrar sección masculina si usuario la elige (ejemplo selector rápido):
+    // Aquí podrías tener un selector de "Género" en el Paso 2. Por simplicidad,
+    // demostramos cómo encender la sección con una query ?sexo=H
+    const params = new URLSearchParams(location.search);
+    const sexo = params.get('sexo');
+    if (sexo && /^h/i.test(sexo)) {
+      // si se indica hombre, mantenemos la sección en el flujo normal
+    } else {
+      // si no es hombre, ocultamos el paso masculino del flujo de progreso
+      if (maleSection){
+        const idx = steps.indexOf(maleSection);
+        if (idx > -1){ steps.splice(idx,1); maleSection.remove(); }
+      }
+    }
+
+    // Envío AJAX con fallback nativo (Netlify Forms)
+    const form = document.getElementById('encuesta');
+    const ok = document.getElementById('ok');
+    form.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const data = new FormData(form);
+      data.append('form-name', form.getAttribute('name'));
+      try{
+        const r = await fetch('/', {
+          method:'POST',
+          headers:{'Content-Type':'application/x-www-form-urlencoded'},
+          body: new URLSearchParams([...data]).toString()
+        });
+        if (r.ok){
+          form.reset();
+          document.querySelector('form').style.display='none';
+          ok.classList.add('show');
+        } else { throw new Error('Respuesta no OK'); }
+      }catch(err){
+        // Fallback: submit nativo
+        form.submit();
+      }
+    });
+
+    update();
+  })();
+  </script>
+</body>
+</html>
